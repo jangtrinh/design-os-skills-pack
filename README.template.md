@@ -77,7 +77,3 @@ Test results are in [evidence.md](evidence.md).
 ## Licence
 
 [PolyForm Shield 1.0.0](LICENSE) © 2026 Jang Trinh. Free to use and modify, including for paid client work. You may not resell it or build a competing product from it. Some skills carry their own `ATTRIBUTION.md`.
-
-## Listed on
-
-Not listed anywhere yet. Planned targets are in [LISTING-TARGETS.md](LISTING-TARGETS.md).
