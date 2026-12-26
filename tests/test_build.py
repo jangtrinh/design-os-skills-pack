@@ -156,6 +156,11 @@ class PathsOutsideTheSkill(BuildCase):
         self.assertEqual(more, f"[up]({self.url % 'blob'}docs/guide.md) [here](../SKILL.md)\n")
         self.assertEqual(self.index()['alpha']['edited_by_build'], ['SKILL.md', 'references/more.md'])
 
+    def test_a_link_with_an_encoded_space_is_followed(self):
+        out, text = self.build_alpha('[a](../../docs/my%20guide.md)\n')
+        self.assertIn(f"[a]({self.url % 'blob'}docs/my%20guide.md)\n", text)
+        self.assertNotIn('does not exist', out)
+
     def test_other_links_stay_as_they_are(self):
         body = '[a](run.sh) [b](https://example.com/docs/guide.md) [c](#part) [d](/docs/guide.md) [e](mailto:a@b.c)\n'
         _, text = self.build_alpha(body)
@@ -200,6 +205,13 @@ class PathsOutsideTheSkill(BuildCase):
         _, text = self.build_alpha(body, more='Generated from docs/guide.md\n')
         self.assertEqual(text, skill('alpha') + body)
 
+    def test_markdown_in_another_encoding_keeps_its_bytes(self):
+        (self.alpha / 'references').mkdir()
+        (self.alpha / 'references' / 'old.md').write_bytes('café\r\n[a](../../../docs/guide.md)'.encode('latin-1'))
+        self.build_alpha('')
+        self.assertEqual((self.pack / 'skills' / 'alpha' / 'references' / 'old.md').read_bytes(),
+                         f"café\r\n[a]({self.url % 'blob'}docs/guide.md)".encode('latin-1'))
+
     def test_readme_names_the_edited_skills(self):
         self.build_alpha('Read docs/guide.md.\n')
         self.assertIn('Edited: `alpha`.', (self.pack / 'README.md').read_text(encoding='utf-8'))
@@ -229,6 +241,11 @@ class BuildRefuses(BuildCase):
         shutil.rmtree(self.src / 'viet' / '.git')
         git(self.src, 'init', '-q')
         self.refused('--src-root', str(self.src), says='not a git checkout')
+
+    def test_a_skill_file_in_another_encoding(self):
+        (self.src / 'tools' / 'skills' / 'alpha' / 'SKILL.md').write_bytes(skill('alpha', 'café').encode('latin-1'))
+        self.commit('tools')
+        self.refused('--src-root', str(self.src), says='FAIL me/tools: skills/alpha: SKILL.md is not UTF-8')
 
     def test_path_that_matches_nothing(self):
         git(self.src / 'tools', 'mv', 'skills/beta', 'skills/renamed')

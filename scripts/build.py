@@ -22,7 +22,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / 'skills'
@@ -49,8 +49,12 @@ def scalar(value):
     return value
 
 
-def description_of(text, folder):
+def description_of(skill_md, folder):
     """Return the description after checking the frontmatter against the folder name."""
+    try:
+        text = skill_md.read_text(encoding='utf-8')
+    except UnicodeDecodeError:
+        raise ValueError(f'{folder}: SKILL.md is not UTF-8')
     block = re.match(r'---\n(.*?)\n---', text, re.S)
     if not block:
         raise ValueError(f'{folder}: SKILL.md has no frontmatter')
@@ -105,7 +109,7 @@ class Source:
             link = match.group(2)
             if link.startswith('/') or re.match(r'[a-z][a-z0-9+.-]*:', link, re.I):
                 return match.group(0)
-            target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link))
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(path), unquote(link)))
             if target == folder or target.startswith(folder + '/'):
                 return match.group(0)
             if target not in self.tree and target not in self.folders:
@@ -174,19 +178,19 @@ def copy_source(source, base, staging, problems, warnings):
         for path, data in blobs.items():
             out = target / posixpath.relpath(path, folder)
             if path.endswith('.md'):
-                text = data.decode('utf-8')
+                text = data.decode('utf-8', 'surrogateescape')
                 new = origin.fix_links(text, path, folder, warnings)
                 if path == f'{folder}/SKILL.md':
                     new += origin.note(text, folder, blobs)
                 if new != text:
-                    data = new.encode('utf-8')
+                    data = new.encode('utf-8', 'surrogateescape')
                     edited.append(posixpath.relpath(path, folder))
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(data)
             if tree[path][0] == '100755':
                 out.chmod(0o755)
         try:
-            description = description_of((target / 'SKILL.md').read_text(encoding='utf-8'), folder)
+            description = description_of(target / 'SKILL.md', folder)
         except ValueError as error:
             problems.append(f'{repo}: {error}')
             continue
@@ -208,7 +212,7 @@ def entries_from_disk(pack, problems):
         if (entry['source_repo'], entry['group']) not in known:
             problems.append(f"skills.json: {name} comes from {entry['source_repo']} ({entry['group']}), which pack.json does not name")
         try:
-            entry['description'] = description_of((SKILLS / name / 'SKILL.md').read_text(encoding='utf-8'), f'skills/{name}')
+            entry['description'] = description_of(SKILLS / name / 'SKILL.md', f'skills/{name}')
         except (OSError, ValueError) as error:
             problems.append(str(error))
         entries.append(entry)
