@@ -110,7 +110,7 @@ python3 scripts/build.py --check     # skills/, skills.json, README.md and llms.
 python3 -m unittest discover tests   # install.sh and build.py, in temporary folders
 ```
 
-Test results are in [evidence.md](evidence.md).
+The same two commands run on Ubuntu for every pull request. Test results are in [evidence.md](evidence.md).
 
 ## Licence
 
