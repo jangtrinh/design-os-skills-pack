@@ -13,7 +13,7 @@ WARN vietnamese-legal-contracts: description is 1487 chars (spec limit 1024)
 ok: 32 skills, 4 warnings
 
 $ python3 -m unittest discover tests
-Ran 48 tests
+Ran 49 tests
 OK
 ```
 
