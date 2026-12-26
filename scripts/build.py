@@ -29,9 +29,10 @@ SKILLS = ROOT / 'skills'
 IGNORED = {'node_modules', '.DS_Store'}
 DESCRIPTION_LIMIT = 1024
 GROUPS = ('core', 'vietnamese')
-LINK = re.compile(r'(\]\()([^)\s#]+)')
+LINK = re.compile(r'((?:\]\(|^ {0,3}\[[^\]\n]+\]:[ \t]*)<?|\b(?:href|src)=["\'])([^)\s#?>"\']+)', re.M)
 REPO_PATH = re.compile(r'(?<![\w./@~-])(?:[\w.-]+/)+[\w.-]*\w')
-SYNCED = re.compile(rb'synced from (\S+) \(')
+SYNCED = re.compile(rb'^(?:#|//|<!--) synced from (\S+) \(', re.M)
+NOTE = '\n## Paths in this copy\n'
 COUNTS = re.compile(r'\d+ agent skills from the DESIGN:OS suite \(\d+ core, \d+ Vietnamese-language\)')
 
 
@@ -101,7 +102,7 @@ class Source:
         self.folders = {parent.as_posix() for path in tree for parent in PurePosixPath(path).parents}
 
     def url(self, kind, path):
-        return f'https://github.com/{self.repo}/{kind}/{self.commit}/{path}'
+        return f'https://github.com/{self.repo}/{kind}/{self.commit}/{path}'.removesuffix('/.')
 
     def fix_links(self, text, path, folder, warnings):
         """Point relative links that leave the skill folder at the source repo."""
@@ -122,9 +123,11 @@ class Source:
         """Return the closing note for a SKILL.md that names repo paths a reader of the copy cannot open."""
         copies = {}
         for path, data in blobs.items():
-            copies[self.tree[path][2]] = posixpath.relpath(path, folder)
+            copies[path] = posixpath.relpath(path, folder)
+            if data:  # empty files are all the same blob
+                copies.setdefault(self.tree[path][2], copies[path])
             for original in SYNCED.findall(data[:300]):
-                copies[original.decode('utf-8', 'replace')] = posixpath.relpath(path, folder)
+                copies[original.decode('utf-8', 'replace')] = copies[path]
         named = {p for p in REPO_PATH.findall(text)
                  if p in self.tree and f'{folder}/{p}' not in self.tree and p != f'{folder}/SKILL.md'}
         copied = {p: copies.get(p) or copies.get(self.tree[p][2]) for p in sorted(named)}
@@ -137,7 +140,7 @@ class Source:
             lines += [f"These files are not in this folder: {', '.join(f'`{p}`' for p in absent)}. "
                       f"They belong to the repo this skill was copied from. To read one, open {self.url('blob', '<path>')}. "
                       f'To run one, clone https://github.com/{self.repo} and work from its root.', '']
-        return '\n'.join(['', '## Paths in this copy', '', *lines]) if lines else ''
+        return NOTE + '\n'.join(['', *lines]) if lines else ''
 
 
 def copy_source(source, base, staging, problems, warnings):
@@ -213,6 +216,10 @@ def entries_from_disk(pack, problems):
             problems.append(f"skills.json: {name} comes from {entry['source_repo']} ({entry['group']}), which pack.json does not name")
         try:
             entry['description'] = description_of(SKILLS / name / 'SKILL.md', f'skills/{name}')
+            edited, text = entry.get('edited_by_build'), (SKILLS / name / 'SKILL.md').read_text(encoding='utf-8')
+            if not (isinstance(edited, list) and all((SKILLS / name / file).is_file() for file in edited)
+                    and (NOTE not in text or 'SKILL.md' in edited)):
+                problems.append(f'skills.json: edited_by_build of {name} does not fit skills/{name}; build the pack again')
         except (OSError, ValueError) as error:
             problems.append(str(error))
         entries.append(entry)

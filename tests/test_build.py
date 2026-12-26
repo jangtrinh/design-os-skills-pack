@@ -156,6 +156,15 @@ class PathsOutsideTheSkill(BuildCase):
         self.assertEqual(more, f"[up]({self.url % 'blob'}docs/guide.md) [here](../SKILL.md)\n")
         self.assertEqual(self.index()['alpha']['edited_by_build'], ['SKILL.md', 'references/more.md'])
 
+    def test_the_other_ways_to_write_a_link(self):
+        body = ('[a](<../../docs/guide.md>) <a href="../../docs/guide.md">b</a> [c](../../docs/guide.md?plain=1) [d](../..)\n\n'
+                '[e]: ../../docs/guide.md\n')
+        out, text = self.build_alpha(body)
+        guide = self.url % 'blob' + 'docs/guide.md'
+        self.assertEqual(text, skill('alpha') + f'[a](<{guide}>) <a href="{guide}">b</a> [c]({guide}?plain=1) '
+                         f"[d]({(self.url % 'tree').rstrip('/')})\n\n[e]: {guide}\n")
+        self.assertNotIn('does not exist', out)
+
     def test_a_link_with_an_encoded_space_is_followed(self):
         out, text = self.build_alpha('[a](../../docs/my%20guide.md)\n')
         self.assertIn(f"[a]({self.url % 'blob'}docs/my%20guide.md)\n", text)
@@ -199,11 +208,23 @@ class PathsOutsideTheSkill(BuildCase):
         self.assertIn('- `shared/scripts/lint.py` is `scripts/lint.py`', note)
         self.assertIn('not in this folder: `shared/scripts/other.py`.', note)
 
+    def test_the_note_never_mixes_up_files_with_the_same_content(self):
+        write(self.repo / 'shared' / 'empty.py', '')
+        for name in ('a', 'b'):
+            write(self.alpha / name / '__init__.py', '')
+        write(self.alpha / 'references' / 'log.md', 'Results are synced from scripts/check.py (nightly).\n')
+        _, text = self.build_alpha('See skills/alpha/a/__init__.py, shared/empty.py and scripts/check.py.\n')
+        note = text.split('## Paths in this copy')[1]
+        self.assertIn('- `skills/alpha/a/__init__.py` is `a/__init__.py`', note)
+        self.assertIn('not in this folder: `scripts/check.py`, `shared/empty.py`.', note)
+
     def test_no_note_for_files_the_skill_has_or_nobody_has(self):
         write(self.repo / 'references' / 'more.md', 'the repo has one too\n')
         body = 'See references/more.md, src/app.ts, ~/scripts/check.py and https://example.com/scripts/check.py.\n'
         _, text = self.build_alpha(body, more='Generated from docs/guide.md\n')
         self.assertEqual(text, skill('alpha') + body)
+        self.assertEqual(self.index()['alpha']['edited_by_build'], [])
+        self.assertIn('Edited: none.', (self.pack / 'README.md').read_text(encoding='utf-8'))
 
     def test_markdown_in_another_encoding_keeps_its_bytes(self):
         (self.alpha / 'references').mkdir()
@@ -216,6 +237,16 @@ class PathsOutsideTheSkill(BuildCase):
         self.build_alpha('Read docs/guide.md.\n')
         self.assertIn('Edited: `alpha`.', (self.pack / 'README.md').read_text(encoding='utf-8'))
         self.assertEqual(self.run_build('--check').returncode, 0)
+
+    def test_check_notices_a_wrong_list_of_edited_files(self):
+        self.build_alpha('Read docs/guide.md.\n')
+        path = self.pack / 'skills.json'
+        good = path.read_text(encoding='utf-8')
+        for wrong in ('[]', '["SKILL.md", "gone.md"]', 'null'):
+            index = json.loads(good)
+            index['skills'][0]['edited_by_build'] = json.loads(wrong)
+            write(path, json.dumps(index, indent=2, ensure_ascii=False))
+            self.refused('--check', says='FAIL skills.json: edited_by_build of alpha')
 
 
 class BuildRefuses(BuildCase):
