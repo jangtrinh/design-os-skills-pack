@@ -46,7 +46,7 @@ def description_of(text, folder):
     block = re.match(r'---\n(.*?)\n---', text, re.S)
     if not block:
         raise ValueError(f'{folder}: SKILL.md has no frontmatter')
-    wrapped = re.search(r'^(name|description):(?:.*\n[ \t]+\S|[ \t]*[>|])', block.group(1), re.M)
+    wrapped = re.search(r'^(name|description):(?:.*\n\s*^[ \t]+\S|[ \t]*[>|])', block.group(1), re.M)
     if wrapped:
         raise ValueError(f'{folder}: {wrapped.group(1)} has to be on one line')
     fields = dict(re.findall(r'^(name|description):[ \t]*(.*?)[ \t]*$', block.group(1), re.M))
@@ -100,7 +100,7 @@ def copy_source(source, base, staging, problems, warnings):
         if not found:
             problems.append(f'{repo}: no skill at {pattern} in commit {commit}')
         folders += found
-    if git(base, 'status', '--porcelain', '--', *source['paths']).stdout:
+    if git(base, 'status', '--porcelain', '-unormal', '--', *source['paths']).stdout:
         warnings.append(f'{repo}: uncommitted changes in {base} were not copied')
     if not git(base, 'branch', '-r', '--contains', 'HEAD').stdout:
         warnings.append(f'{repo}: commit {commit} is on no remote branch, so readers cannot open it')
@@ -170,10 +170,10 @@ def index_files(pack, entries, warnings):
     def rows(name):
         return '\n'.join(f"| `{e['name']}` | {short(e['description'])} | "
                          f"[{e['source_repo'].split('/')[1]}](https://github.com/{e['source_repo']}) |" for e in group[name])
-    readme = (ROOT / 'README.template.md').read_text(encoding='utf-8')
-    for key, value in (('CORE_ROWS', rows('core')), ('VI_ROWS', rows('vietnamese')), ('COUNT', len(entries)),
-                       ('CORE_COUNT', len(group['core'])), ('VI_COUNT', len(group['vietnamese']))):
-        readme = readme.replace('{{' + key + '}}', str(value))
+    values = {'CORE_ROWS': rows('core'), 'VI_ROWS': rows('vietnamese'), 'COUNT': len(entries),
+              'CORE_COUNT': len(group['core']), 'VI_COUNT': len(group['vietnamese'])}
+    template = (ROOT / 'README.template.md').read_text(encoding='utf-8')
+    readme = re.sub(r'\{\{(' + '|'.join(values) + r')\}\}', lambda m: str(values[m.group(1)]), template)
     counts = (f"{len(entries)} agent skills from the DESIGN:OS suite "
               f"({len(group['core'])} core, {len(group['vietnamese'])} Vietnamese-language)")
     llms, found = COUNTS.subn(counts, (ROOT / 'llms.txt').read_text(encoding='utf-8'))

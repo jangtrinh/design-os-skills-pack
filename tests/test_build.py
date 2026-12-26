@@ -107,8 +107,15 @@ class Build(BuildCase):
 
     def test_a_new_uncommitted_skill_is_mentioned(self):
         write(self.src / 'viet' / 'skills' / 'delta' / 'SKILL.md', skill('delta'))
+        git(self.src / 'viet', 'config', 'status.showUntrackedFiles', 'no')
         self.assertIn('WARN me/viet: uncommitted changes', self.build())
         self.assertNotIn('delta', self.index())
+
+    def test_a_description_may_mention_a_template_marker(self):
+        write(self.src / 'tools' / 'skills' / 'alpha' / 'SKILL.md', skill('alpha', 'fills {{COUNT}} and {{VI_ROWS}}'))
+        self.commit('tools')
+        self.build()
+        self.assertIn('| `alpha` | fills {{COUNT}} and {{VI_ROWS}} |', (self.pack / 'README.md').read_text(encoding='utf-8'))
 
     def test_removed_skill_leaves_the_pack(self):
         self.build()
@@ -153,6 +160,7 @@ class BuildRefuses(BuildCase):
         for text, says in ((skill('other'), 'name'), ('no frontmatter\n', 'frontmatter'),
                            ('---\nname: gamma\n---\n', 'description'), (skill('gamma', '>'), 'one line'),
                            (skill('gamma', 'first\n  second'), 'one line'), (skill('gamma', "'first\n  second'"), 'one line'),
+                           (skill('gamma', 'first\n\n  second'), 'one line'),
                            (skill('gamma', "'no end"), 'quoted'), (skill('gamma', "'done' # note"), 'quoted'),
                            (skill('gamma', "'it's'"), 'quoted'), (skill('gamma', '"no end'), 'quoted')):
             write(path, text)
