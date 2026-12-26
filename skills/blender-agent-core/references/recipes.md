@@ -1,6 +1,6 @@
 # Blender operational recipes
 
-Load only the section triggered by the task. These recipes reuse existing scripts and KB; they are not a new execution framework. Source evidence and missing automation are in the [workflow](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/docs/blender-ai-workflow.md) and [backlog](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/docs/blender-workflow-improvement-backlog.md).
+Load only the section triggered by the task. These recipes reuse existing scripts and KB; they are not a new execution framework. Source evidence and missing automation are in the [workflow](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/docs/blender-ai-workflow.md) and [backlog](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/docs/blender-workflow-improvement-backlog.md).
 
 ## Explicit execution context
 
@@ -94,7 +94,7 @@ Trigger: linked joints, tool swaps, grasping or task demonstrations. Load `40-an
 4. Check path poses, camera envelope, attachment/release continuity and final supports. Record contact exceptions, sampling interval and predicate limits; use continuous/solid tests when the claim requires them.
 5. Preserve separate performance/physics status. A keyed relative payload transform proves authored alignment, not friction, grip force, holding torque or real controller behavior.
 
-Arm examples: [timing plan](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/builds/robot-arm-original-refined/scripts/plan-grouped-timing.py) (pure data before any scene edit), [scene build](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/builds/robot-arm-print-assembly/scripts/build-assembly.py), [contact screen](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/builds/robot-arm-original-refined/scripts/diagnose-subassembly-overlap.py), [presentation check](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/builds/robot-arm-original-refined/scripts/check-refined-scene.py). These are artifact-specific examples, not generic APIs. The contact screen samples evaluated surfaces at chosen frames only; read its JSON as well as its exit status. Do not run these builders against a different/live file without reviewing their scene ownership and input assumptions.
+Arm examples: [timing plan](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/builds/robot-arm-original-refined/scripts/plan-grouped-timing.py) (pure data before any scene edit), [scene build](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/builds/robot-arm-print-assembly/scripts/build-assembly.py), [contact screen](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/builds/robot-arm-original-refined/scripts/diagnose-subassembly-overlap.py), [presentation check](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/builds/robot-arm-original-refined/scripts/check-refined-scene.py). These are artifact-specific examples, not generic APIs. The contact screen samples evaluated surfaces at chosen frames only; read its JSON as well as its exit status. Do not run these builders against a different/live file without reviewing their scene ownership and input assumptions.
 
 ## Assembly and exploded views
 
@@ -110,7 +110,7 @@ Trigger: printable, functional, load-bearing, removable hardware or thermal duty
 - Export separated fit prototypes with stated units and revision, then re-import/check actual files in a fresh process. Printing, fit trials and loaded thermal/strength tests remain independent release gates.
 - Carry physical blockers explicitly through film/export delivery. No visual-only acceptance can downgrade a user-approved payload/duty requirement.
 
-Arm reference: [mesh audit](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/builds/robot-arm-print-assembly/reports/mesh-audit.json) and [export check](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/builds/robot-arm-print-assembly/reports/export-check.json), with the release status in the [build README](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/builds/robot-arm-print-assembly/README.md). This arm remains blocked for manufacture; closed meshes and a checked geometry package do not certify fit, retention or load.
+Arm reference: [mesh audit](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/builds/robot-arm-print-assembly/reports/mesh-audit.json) and [export check](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/builds/robot-arm-print-assembly/reports/export-check.json), with the release status in the [build README](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/builds/robot-arm-print-assembly/README.md). This arm remains blocked for manufacture; closed meshes and a checked geometry package do not certify fit, retention or load.
 
 ## Render delivery
 
@@ -122,7 +122,7 @@ Freeze input file, scene, renderer/device, samples/denoiser, resolution, camera,
 
 Render raw images, process optional overlays separately, then encode. Before using an encoder filter, inspect local availability. Verify frame count, dimensions, duration/fps, decode errors and representative decoded frames; watch motion for timing/flicker when making those quality claims. Delivery clean versus annotated follows this task's brief, not a global no-caption rule.
 
-Arm examples: [renderer](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/builds/robot-arm-print-assembly/scripts/render-media.py), [video verifier](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/builds/robot-arm-original-refined/scripts/finalize-refined-video.py), [final check](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/builds/robot-arm-original-refined/reports/media-check.json). That delivery encoded 3020 raw PNGs at 960x720/24 fps without overlays. Its settings are an example, not a universal quality target.
+Arm examples: [renderer](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/builds/robot-arm-print-assembly/scripts/render-media.py), [video verifier](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/builds/robot-arm-original-refined/scripts/finalize-refined-video.py), [final check](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/builds/robot-arm-original-refined/reports/media-check.json). That delivery encoded 3020 raw PNGs at 960x720/24 fps without overlays. Its settings are an example, not a universal quality target.
 
 ## Revision-bound acceptance
 

@@ -104,4 +104,4 @@ When recreating promo videos or building SVG animations:
 
 ## Paths in this copy
 
-These files are not in this folder: `scripts/anti-flop-gate.py`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-svg-animation/blob/6501a27/<path>. To run one, clone https://github.com/jangtrinh/design-os-svg-animation and work from its root.
+These files are not in this folder: `scripts/anti-flop-gate.py`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-svg-animation/blob/94133c4/<path>. To run one, clone https://github.com/jangtrinh/design-os-svg-animation and work from its root.

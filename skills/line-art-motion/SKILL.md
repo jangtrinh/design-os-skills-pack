@@ -13,7 +13,7 @@ metadata:
 
 # Line art to motion
 
-**Read [the pipeline](https://github.com/jangtrinh/design-os-svg-animation/blob/6501a27/docs/pipelines/line-art-to-motion-pipeline.md) before work.** It defines the stages, the artifact and gate of each stage, and the pitfalls already paid for. The worked case is `plans/cases/drone-404-svg-animation.md` (PR #6).
+**Read [the pipeline](https://github.com/jangtrinh/design-os-svg-animation/blob/94133c4/docs/pipelines/line-art-to-motion-pipeline.md) before work.** It defines the stages, the artifact and gate of each stage, and the pitfalls already paid for. The worked case is `plans/cases/drone-404-svg-animation.md` (PR #6).
 
 ## Start
 `node scripts/new-line-art-case.mjs <case> --source raster` creates the case files and prints the next commands (`--source flipbook` is experimental: its only trial case was rejected). Every script then takes `--case <case>`.
@@ -32,4 +32,4 @@ metadata:
 
 ## Paths in this copy
 
-These files are not in this folder: `plans/cases/drone-404-svg-animation.md`, `research/drone-404/drone-parts.json`, `scripts/build-line-art-geometry.mjs`, `scripts/new-line-art-case.mjs`, `scripts/trace-line-art-centerline.py`, `skills/product-designer/SKILL.md`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-svg-animation/blob/6501a27/<path>. To run one, clone https://github.com/jangtrinh/design-os-svg-animation and work from its root.
+These files are not in this folder: `plans/cases/drone-404-svg-animation.md`, `research/drone-404/drone-parts.json`, `scripts/build-line-art-geometry.mjs`, `scripts/new-line-art-case.mjs`, `scripts/trace-line-art-centerline.py`, `skills/product-designer/SKILL.md`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-svg-animation/blob/94133c4/<path>. To run one, clone https://github.com/jangtrinh/design-os-svg-animation and work from its root.

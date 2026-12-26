@@ -1,6 +1,6 @@
 # Project operational rules
 
-These supplement the existing loop; API knowledge remains in `knowledge/`. Read [workflow](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/docs/blender-ai-workflow.md) for intent and [recipes](recipes.md) for task routing. `MANUAL` means controller discipline, not an implemented hook or gate. Early-table times are UTC on 2026-09-05; later incidents carry their explicit source/time. Detailed session evidence is retained in the source workspace and is not included here.
+These supplement the existing loop; API knowledge remains in `knowledge/`. Read [workflow](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/docs/blender-ai-workflow.md) for intent and [recipes](recipes.md) for task routing. `MANUAL` means controller discipline, not an implemented hook or gate. Early-table times are UTC on 2026-09-05; later incidents carry their explicit source/time. Detailed session evidence is retained in the source workspace and is not included here.
 
 | Trigger | Required behavior | Enforced by | Source |
 |---|---|---|---|
@@ -27,7 +27,7 @@ These supplement the existing loop; API knowledge remains in `knowledge/`. Read 
 | Surprising geometry measurement | Validate the checker before changing geometry. For small evaluated meshes far from origin, translate vertices to a local centroid and use float64 scalar arithmetic for signed volume; rerun the corrected checker on the unchanged source. | MANUAL; task-specific audit | 2026-09-09 C05 false negative volumes |
 
 Historical status, 2026-09-06: E1/E2 implemented, E3 partial; E4–E7 then open.
-See the [current backlog](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/docs/blender-workflow-improvement-backlog.md)
+See the [current backlog](https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/docs/blender-workflow-improvement-backlog.md)
 for the 2026-09-17 update. Native pipeline/review and CK-001 qualification/packaging
 now enforce their declared routes, not every historical checker or physical claim.
 

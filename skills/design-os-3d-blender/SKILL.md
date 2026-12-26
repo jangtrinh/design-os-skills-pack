@@ -49,4 +49,4 @@ Both exit `0` for a pass, `1` for a failed requirement, `2` for bad input and `3
 
 ## Paths in this copy
 
-These files are not in this folder: `commands/doctor.md`, `docs/cookbook.md`, `scripts/headless-run.sh`, `scripts/production-gate.py`, `scripts/self_check.py`, `specs/README.md`, `specs/examples/bracket-m3.spec.json`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/<path>. To run one, clone https://github.com/jangtrinh/design-os-3d-blender and work from its root.
+These files are not in this folder: `commands/doctor.md`, `docs/cookbook.md`, `scripts/headless-run.sh`, `scripts/production-gate.py`, `scripts/self_check.py`, `specs/README.md`, `specs/examples/bracket-m3.spec.json`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/<path>. To run one, clone https://github.com/jangtrinh/design-os-3d-blender and work from its root.

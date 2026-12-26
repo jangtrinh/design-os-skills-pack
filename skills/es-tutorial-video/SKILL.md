@@ -93,4 +93,4 @@ These files are in this folder under a shorter path:
 - `skills/es-tutorial-video/look.mjs` is `look.mjs`
 - `skills/es-tutorial-video/validate.mjs` is `validate.mjs`
 
-These files are not in this folder: `docs/index.html`, `docs/tutorial-video-workflow.md`, `scripts/build-tutorial-contract.mjs`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-svg-animation/blob/6501a27/<path>. To run one, clone https://github.com/jangtrinh/design-os-svg-animation and work from its root.
+These files are not in this folder: `docs/index.html`, `docs/tutorial-video-workflow.md`, `scripts/build-tutorial-contract.mjs`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-svg-animation/blob/94133c4/<path>. To run one, clone https://github.com/jangtrinh/design-os-svg-animation and work from its root.
