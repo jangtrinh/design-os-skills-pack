@@ -2,7 +2,7 @@
 
 {{COUNT}} agent skills from the DESIGN:OS suite, in one folder you can copy into Claude Code, Codex or Cursor. Free to use. Source-available under [PolyForm Shield 1.0.0](LICENSE).
 
-Each skill is a folder with a `SKILL.md` in the [Agent Skills](https://agentskills.io) format (`name` matches the folder, plus a `description`). The skills are copies of the files published in each source repo, and `skills.json` records the repo, path and commit they came from.
+Each skill is a folder with a `SKILL.md` in the [Agent Skills](https://agentskills.io) format (`name` matches the folder, plus a `description`). The skills are copied from their source repos. `skills.json` records the repo, path and commit of each one, and the Markdown files that were [changed on the way](#what-a-skill-needs).
 
 ## Install
 
@@ -12,7 +12,13 @@ In Claude Code you can also add it as a plugin marketplace:
 /plugin marketplace add jangtrinh/design-os-skills-pack
 /plugin install design-os-skills@design-os-skills
 ```
-The plugin adds all {{COUNT}} skills. To choose a group or a single skill, use a clone. This works for any agent:
+The plugin adds all {{COUNT}} skills. It has no version number, so an update brings the latest commit of this repo:
+
+```bash
+claude plugin marketplace update design-os-skills
+claude plugin update design-os-skills@design-os-skills
+```
+To choose a group or a single skill, use a clone. This works for any agent:
 
 ```bash
 git clone https://github.com/jangtrinh/design-os-skills-pack.git
@@ -41,9 +47,11 @@ Folders checked against the docs of each tool: [Cursor](https://cursor.com/docs/
 
 Skills that drive a command-line tool need that tool installed first. For example `design-os-figma-agent` calls the `figma-agent` CLI from [design-os-figma-plugin](https://github.com/jangtrinh/design-os-figma-plugin), which also needs its plugin imported into Figma Desktop.
 
-These core skills also name files that stay in their source repo, such as its `knowledge/`, `docs/` or `scripts/` folder. Clone the repo in the Source column and run the agent there to use them fully:
+These skills name files by their path in the source repo, such as its `knowledge/`, `docs/` or `scripts/` folder:
 
-`blender-agent-core`, `blender-image-to-3d`, `blender-knowledge-workbench`, `design-os`, `design-os-3d-blender`, `design-os-code2flow`, `design-os-designer`, `es-tutorial-video`, `line-art-motion`, `motion-video-recreation`, `product-designer`.
+{{EDITED}}.
+
+Not all of those files are copied here. In this pack, links to them open the source repo on GitHub, at the commit the skill was copied from, and a note at the end of `SKILL.md` says where the other files are. To run one that is not copied, clone the repo in the Source column and run the agent there.
 
 The scripts in this pack make no network requests. A skill can tell the agent to run a tool that does, such as `npx`, which downloads a package.
 
@@ -63,7 +71,7 @@ Install with `--group vietnamese` or `--group all`.
 
 ## Keep it current
 
-`scripts/build.py --src-root <folder with the source checkouts>` rebuilds `skills/`, `skills.json`, this index and the counts in `llms.txt` from `pack.json`. It copies the commit each checkout is on, not uncommitted edits. If a checkout is missing, a path matches no skill, or a skill's `name` or description is wrong, it names the problem and changes nothing. It warns when a description is over 1,024 characters.
+`scripts/build.py --src-root <folder with the source checkouts>` rebuilds `skills/`, `skills.json`, this index and the counts in `llms.txt` from `pack.json`. It copies the commit each checkout is on, not uncommitted edits. Only the Markdown files listed under `edited_by_build` in `skills.json` differ from the source. If a checkout is missing, a path matches no skill, or a skill's `name` or description is wrong, it names the problem and changes nothing. It warns when a description is over 1,024 characters, and when a link is already dead in the source.
 
 After editing `README.template.md`, run `scripts/build.py --reindex`, which needs no checkouts. Before a commit, run:
 

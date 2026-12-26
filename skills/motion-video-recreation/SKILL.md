@@ -13,7 +13,7 @@ metadata:
 
 # Motion Video Recreation (v2)
 
-**Read [the normative pipeline contract](../../docs/pipelines/motion-video-recreation-pipeline.md) before work.** It defines intake, scene/transition ledger, stage exits, hard fails, verification, acceptance, and cross-session handoff. [Lessons from Astra](../../docs/pipelines/motion-video-recreation-workflow-guide.md) explain the failure modes. Do not use a numeric parity promise or treat technical gates as visual acceptance.
+**Read [the normative pipeline contract](https://github.com/jangtrinh/design-os-svg-animation/blob/6501a27/docs/pipelines/motion-video-recreation-pipeline.md) before work.** It defines intake, scene/transition ledger, stage exits, hard fails, verification, acceptance, and cross-session handoff. [Lessons from Astra](https://github.com/jangtrinh/design-os-svg-animation/blob/6501a27/docs/pipelines/motion-video-recreation-workflow-guide.md) explain the failure modes. Do not use a numeric parity promise or treat technical gates as visual acceptance.
 
 ## Mandatory preconditions
 
@@ -36,3 +36,7 @@ metadata:
 - Prefer composited transforms/opacity; document and verify any layout-animation exception needed for sharp source fidelity.
 - Official icon libraries, sourced SVGL marks, reduced-motion fallback, finite timelines and the repository anti-flop gates remain mandatory.
 - A passing export, test suite, pixel score or worker report cannot establish visual similarity. The final encoded artifact and owner acceptance decide that claim.
+
+## Paths in this copy
+
+These files are not in this folder: `schemas/motion-ir.schema.json`, `scripts/detect-scene-cuts.mjs`, `scripts/extract-audio-waveform.mjs`, `skills/product-designer/SKILL.md`, `src/runtime/hyperframes-engine.mjs`, `src/runtime/hyperframes-motion-presets.mjs`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-svg-animation/blob/6501a27/<path>. To run one, clone https://github.com/jangtrinh/design-os-svg-animation and work from its root.

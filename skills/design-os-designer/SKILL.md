@@ -20,11 +20,11 @@ Read the numbered [rules.md](rules.md) before writing markup. [contract.md](cont
 
 | Need | Verb | Read |
 | --- | --- | --- |
-| Fuzzy brief, structure first | shape | [page-structures.md](../../knowledge/page-structures.md) |
-| A design or mock is supplied | implement | [build-loop.md](../../knowledge/build-loop.md) |
-| Review or score | critique | [taste-rubric.md](../../knowledge/taste-rubric.md) |
-| Final pass before shipping | polish | [design-tells.md](../../knowledge/design-tells.md) |
-| Empty, error, loading, long data | harden | [content-design.md](../../knowledge/content-design.md) |
+| Fuzzy brief, structure first | shape | [page-structures.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/page-structures.md) |
+| A design or mock is supplied | implement | [build-loop.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/build-loop.md) |
+| Review or score | critique | [taste-rubric.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/taste-rubric.md) |
+| Final pass before shipping | polish | [design-tells.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/design-tells.md) |
+| Empty, error, loading, long data | harden | [content-design.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/content-design.md) |
 | Accessibility, layout, responsive | audit | `ui a11y-lint`, `ui validate-layout` |
 
 When NOT to use: native macOS/iOS/iPadOS, Figma canvas, chart or diagram work (use their craft skills,

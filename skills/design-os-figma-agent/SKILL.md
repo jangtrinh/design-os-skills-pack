@@ -1,14 +1,14 @@
 ---
 name: design-os-figma-agent
 description: "figma-agent — the CLI bridge to the Figma file already open in the designer's Figma desktop app, over a local WebSocket broker. SessionStart MAY have already run figma-agent status --peek and left its result in context (only if the optional install-hook was set up) — if no peek result is visible, run figma-agent status --peek first. When it reports a live connection, use THIS skill — not the DesignAgent MCP or any other Figma bridge — for every request to inspect, read, edit, or check the status of that open file: selection, nodes, layers, styles, components, variables, frames, screenshots, or making changes to the canvas. Read connection state, then read/write the open Figma document without the paid official write MCP."
-version: 0.1.0
-requiresCli: ">=0.1.0"
+version: 0.3.0
+requiresCli: ">=0.3.0"
 cliBinary: figma-agent
 ---
 
 # figma-agent
 
-A thin CLI that talks to the Figma plugin "Ease Design Figma Agent" through a local
+A thin CLI that talks to the Figma plugin "DESIGN:OS Bridge" through a local
 broker (127.0.0.1, ports 9410-9419). One command per invocation; every command prints
 exactly one JSON object to stdout and exits 0, or `{error:{code,message}}` and exits 1.
 
@@ -149,3 +149,7 @@ exactly one JSON object to stdout and exits 0, or `{error:{code,message}}` and e
 - `install-skill` — [--folder ~/.claude/skills] [--with-craft|--no-craft] [--yes]   write this emitted SKILL.md to a folder Claude Code reads skills from; prompts before overwriting an older installed version and before bundling skills/design-os-figma-craft — a non-interactive run needs --with-craft/--no-craft or it skips craft and says so
 - `install-hook` — [--dry-run] [--yes] [--settings <path>]   add a SessionStart hook to Claude Code settings that runs "figma-agent status --peek" at the start of every session; confirms before writing, backs up the file first, and aborts untouched if it can't parse the file as JSON
 - `cowork` — [--wait S] [--timeout S]   wait for ONE designer change-cycle: quiescence of --wait seconds (default 3, floor 1) after the designer edits, or --timeout seconds (default 600, in SECONDS like status --wait) with zero edits — that is a normal answer (cycles:0), not an error. Prints the edited nodes plus any pending agent corrections on them, read-only from the existing correction ledger (never writes it). Only actor:owner edits on a LIVE batch arm the cycle — an agent's own writes, ambiguous-actor edits, and a gapfill replay never do. The plugin disconnecting mid-wait refuses with a reconnect hint instead of hanging to the full timeout.
+
+## Paths in this copy
+
+These files are not in this folder: `cli/src/commands/context-inflate.ts`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-figma-plugin/blob/dca344c/<path>. To run one, clone https://github.com/jangtrinh/design-os-figma-plugin and work from its root.

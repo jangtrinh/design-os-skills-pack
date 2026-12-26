@@ -23,14 +23,14 @@ Pick the verb that matches what the user handed you. Read only its file, end to 
 
 | Verb | Use when | Read | Done when |
 | --- | --- | --- | --- |
-| shape | The brief is fuzzy and structure comes first | [page-structures.md](../../knowledge/page-structures.md) | The concept above is complete and the shape is named |
-| implement | A design (Figma frame, mock, reference render) is supplied | [build-loop.md](../../knowledge/build-loop.md) | Build, validate and look run on the render, deviations carry numbers |
-| critique | A page needs a review or a score | [taste-rubric.md](../../knowledge/taste-rubric.md) | Each axis scored with cited evidence by someone who did not build it |
-| polish | The final pass before shipping | [design-tells.md](../../knowledge/design-tells.md) | Gate clean, tells reviewed, look run again after the last edit |
-| harden | Empty, error, loading and long data are unbuilt | [content-design.md](../../knowledge/content-design.md) | Every state exists at final size, copy follows the error standard |
+| shape | The brief is fuzzy and structure comes first | [page-structures.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/page-structures.md) | The concept above is complete and the shape is named |
+| implement | A design (Figma frame, mock, reference render) is supplied | [build-loop.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/build-loop.md) | Build, validate and look run on the render, deviations carry numbers |
+| critique | A page needs a review or a score | [taste-rubric.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/taste-rubric.md) | Each axis scored with cited evidence by someone who did not build it |
+| polish | The final pass before shipping | [design-tells.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/design-tells.md) | Gate clean, tells reviewed, look run again after the last edit |
+| harden | Empty, error, loading and long data are unbuilt | [content-design.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/content-design.md) | Every state exists at final size, copy follows the error standard |
 | audit | Accessibility, layout or responsive checks are the task | `ui a11y-lint`, `ui validate-layout` | Findings listed with line numbers and the fix, no conformance claim |
 
-[generation-craft-defaults.md](../../knowledge/generation-craft-defaults.md) holds the machine floors to emit
+[generation-craft-defaults.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/generation-craft-defaults.md) holds the machine floors to emit
 from the first keystroke (hover inside `@media (hover: hover)`, tabular numbers, balanced headings,
 real labels, reduced-motion path, typeset copy). Read it before writing markup for shape and
 implement work.

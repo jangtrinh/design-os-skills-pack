@@ -64,7 +64,7 @@ return {
 dynamic-page failures stop with a stable rule ID and suggested fix; receiver-ambiguous checks
 warn on stderr and still run. `--no-lint` is an explicit emergency bypass. The canonical rule
 metadata and detectors live in
-[`cli/src/commands/exec-js-lint.ts`](../../../cli/src/commands/exec-js-lint.ts); do not duplicate
+[`cli/src/commands/exec-js-lint.ts`](https://github.com/jangtrinh/design-os-figma-plugin/blob/dca344c/cli/src/commands/exec-js-lint.ts); do not duplicate
 that mutable inventory here. `batch` does not pass through the `exec-js` command module and is
 not covered by this preflight.
 

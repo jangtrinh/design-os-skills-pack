@@ -13,9 +13,9 @@ Run commands from the project root containing `.project-agent.md`. The CLI also 
 2. For new/changed knowledge or workflow/skill maintenance, follow [knowledge-to-workflow pipeline](references/knowledge-to-workflow.md). Run `python3 scripts/blender-knowledge.py list`, select the workflow matching the intended artifact, then `route <workflow-id>`. Its `topics` field lists optional branches; use `route <workflow-id> --topic <topic-id>` for that branch. A changed topic source requires re-review. For multi-domain work, choose one primary workflow and merge only the relevant secondary gates/reads, deduplicating paths.
 3. Read `required` sources not already in context. Three foundations are required for Blender execution. `supplemental` is task-dependent deeper research; `concepts` are portable ideas to translate; `adapters` are code to inspect before candidate adaptation. `related` is a one-hop optional queue, never recursive mandatory loading.
 4. Search an unresolved question with `search "joint inertia" --limit 5`. Results include source path, line, hash, use class and known cautions. Read the source with `show <path> --start 1 --lines 80`; increase the start line for the relevant section. Lexical search is accent-insensitive, not semantic or Vietnamese-English translation: use the English technical terms present in the sources when needed.
-5. Record the selected workflow, source hashes, applicable gates and unresolved assumptions in the task plan. For actual scene work hand control to `blender-agent-core`; add `blender-image-to-3d` for image fidelity. Read [workflow usage](../../../docs/blender-knowledge-workflows.md) when adapting an execution example or maintaining the index.
+5. Record the selected workflow, source hashes, applicable gates and unresolved assumptions in the task plan. For actual scene work hand control to `blender-agent-core`; add `blender-image-to-3d` for image fidelity. Read [workflow usage](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/docs/blender-knowledge-workflows.md) when adapting an execution example or maintaining the index.
 
-The [generated workflow playbook](../../../knowledge/generated-workflows.md) is compiled from the reviewed config for selective skill reading. CLI routing is the bounded default; use the relevant playbook heading when a fuller procedure helps.
+The [generated workflow playbook](https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/knowledge/generated-workflows.md) is compiled from the reviewed config for selective skill reading. CLI routing is the bounded default; use the relevant playbook heading when a fuller procedure helps.
 
 ## Read results with their limits
 
@@ -67,3 +67,7 @@ under `native-animation-rigging`, or `modifier-input-contract` under
 `native-procedural-simulation` for the corresponding code and tests.
 
 A reading-pack task ends with sources plus the intended checks. A build task still requires actual numeric and visual verification under core. Keep media, motion, sampled collision, fit prototype and manufacturing status separate. Do not turn a successful index check into a Blender, physics, or hardware pass.
+
+## Paths in this copy
+
+These files are not in this folder: `docs/ck-001-session-retrospective.md`, `docs/product-workflow-template.md`, `research/260917-blender-api-contracts.md`, `scripts/blender-knowledge.py`, `scripts/samples/native-api-contract.py`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-3d-blender/blob/ea90390/<path>. To run one, clone https://github.com/jangtrinh/design-os-3d-blender and work from its root.
