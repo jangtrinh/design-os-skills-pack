@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / 'skills'
 IGNORED = {'node_modules', '.DS_Store'}
 DESCRIPTION_LIMIT = 1024
+GROUPS = ('core', 'vietnamese')
 COUNTS = re.compile(r'\d+ agent skills from the DESIGN:OS suite \(\d+ core, \d+ Vietnamese-language\)')
 
 
@@ -34,6 +35,8 @@ def scalar(value):
     if value[:1] == '"':
         return json.loads(value, strict=False)
     if value[:1] == "'":
+        if not re.fullmatch(r"'(?:[^']|'')*'", value):
+            raise ValueError(value)
         return value[1:-1].replace("''", "'")
     return value
 
@@ -43,10 +46,11 @@ def description_of(text, folder):
     block = re.match(r'---\n(.*?)\n---', text, re.S)
     if not block:
         raise ValueError(f'{folder}: SKILL.md has no frontmatter')
+    wrapped = re.search(r'^(name|description):(?:.*\n[ \t]+\S|[ \t]*[>|])', block.group(1), re.M)
+    if wrapped:
+        raise ValueError(f'{folder}: {wrapped.group(1)} has to be on one line')
     fields = dict(re.findall(r'^(name|description):[ \t]*(.*?)[ \t]*$', block.group(1), re.M))
     for key, value in fields.items():
-        if value[:1] in ('>', '|'):
-            raise ValueError(f'{folder}: {key} has to be on one line')
         try:
             fields[key] = scalar(value)
         except ValueError:
@@ -96,7 +100,7 @@ def copy_source(source, base, staging, problems, warnings):
         if not found:
             problems.append(f'{repo}: no skill at {pattern} in commit {commit}')
         folders += found
-    if folders and git(base, 'status', '--porcelain', '--', *folders).stdout:
+    if git(base, 'status', '--porcelain', '--', *source['paths']).stdout:
         warnings.append(f'{repo}: uncommitted changes in {base} were not copied')
     if not git(base, 'branch', '-r', '--contains', 'HEAD').stdout:
         warnings.append(f'{repo}: commit {commit} is on no remote branch, so readers cannot open it')
@@ -158,7 +162,10 @@ def index_files(pack, entries, warnings):
     for e in entries:
         if len(e['description']) > DESCRIPTION_LIMIT:
             warnings.append(f"{e['name']}: description is {len(e['description'])} chars (spec limit {DESCRIPTION_LIMIT})")
-    group = {g: [e for e in entries if e['group'] == g] for g in ('core', 'vietnamese')}
+    group = {g: [e for e in entries if e['group'] == g] for g in GROUPS}
+    unknown = sorted({e['group'] for e in entries} - set(GROUPS))
+    if unknown:
+        raise Failed([f'pack.json: group {g} is not one of {", ".join(GROUPS)}' for g in unknown])
 
     def rows(name):
         return '\n'.join(f"| `{e['name']}` | {short(e['description'])} | "

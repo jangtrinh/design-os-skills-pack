@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = 'We ship {{COUNT}}: {{CORE_COUNT}} core\n{{CORE_ROWS}}\nand {{VI_COUNT}} vi\n{{VI_ROWS}}\n'
-LLMS = '# pack\n\n> 3 agent skills from the DESIGN:OS suite (2 core, 1 Vietnamese-language) as folders.\n'
+LLMS = '# pack\n\n> 9 agent skills from the DESIGN:OS suite (8 core, 1 Vietnamese-language) as folders.\n'
 
 
 def git(folder, *args):
@@ -84,6 +84,7 @@ class Build(BuildCase):
         readme = (self.pack / 'README.md').read_text(encoding='utf-8')
         self.assertIn('We ship 3: 2 core', readme)
         self.assertIn('| `gamma` | tiếng Việt | [viet](https://github.com/me/viet) |', readme)
+        self.assertIn('> 3 agent skills from the DESIGN:OS suite (2 core, 1 Vietnamese-language) as', (self.pack / 'llms.txt').read_text())
         self.assertEqual(sorted(p.name for p in self.pack.iterdir()),
                          ['README.md', 'README.template.md', 'llms.txt', 'pack.json', 'scripts', 'skills', 'skills.json'])
 
@@ -102,6 +103,12 @@ class Build(BuildCase):
         self.assertEqual(sorted(p.name for p in (self.pack / 'skills' / 'alpha').iterdir()), ['SKILL.md', 'run.sh'])
         self.assertEqual(self.index()['alpha']['description'], 'does things')
         self.assertIn('WARN me/tools: uncommitted changes', out)
+        self.assertNotIn('WARN me/viet: uncommitted changes', out)
+
+    def test_a_new_uncommitted_skill_is_mentioned(self):
+        write(self.src / 'viet' / 'skills' / 'delta' / 'SKILL.md', skill('delta'))
+        self.assertIn('WARN me/viet: uncommitted changes', self.build())
+        self.assertNotIn('delta', self.index())
 
     def test_removed_skill_leaves_the_pack(self):
         self.build()
@@ -144,10 +151,21 @@ class BuildRefuses(BuildCase):
     def test_bad_skill_files(self):
         path = self.src / 'viet' / 'skills' / 'gamma' / 'SKILL.md'
         for text, says in ((skill('other'), 'name'), ('no frontmatter\n', 'frontmatter'),
-                           ('---\nname: gamma\n---\n', 'description'), (skill('gamma', '>'), 'one line')):
+                           ('---\nname: gamma\n---\n', 'description'), (skill('gamma', '>'), 'one line'),
+                           (skill('gamma', 'first\n  second'), 'one line'), (skill('gamma', "'first\n  second'"), 'one line'),
+                           (skill('gamma', "'no end"), 'quoted'), (skill('gamma', "'done' # note"), 'quoted'),
+                           (skill('gamma', "'it's'"), 'quoted'), (skill('gamma', '"no end'), 'quoted')):
             write(path, text)
             self.commit('viet')
             self.refused('--src-root', str(self.src), says=says)
+
+    def test_unknown_group(self):
+        path = self.pack / 'pack.json'
+        path.write_text(path.read_text().replace('"core"', '"Core"'))
+        self.refused('--src-root', str(self.src), says='Core')
+        index = self.pack / 'skills.json'
+        index.write_text(index.read_text().replace('"core"', '"Core"'))
+        self.refused('--check', says='Core')
 
     def test_duplicate_names(self):
         write(self.src / 'viet' / 'skills' / 'alpha' / 'SKILL.md', skill('alpha'))
