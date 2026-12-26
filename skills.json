@@ -253,7 +253,7 @@
     {
       "name": "vn-design-system-ux",
       "group": "vietnamese",
-      "description": "Vietnamese UI/UX microcopy, design systems, typography tokens, stacked-diacritic line-height gates, button/tab/badge/toast character caps, state copy (empty, loading, optimistic, partial failure, destructive modals, biometric/passkey prompts, AI streaming UX), widow/orphan compound-word binding (\\\\u00A0), and en.json <-> vi.json i18n parity.",
+      "description": "Vietnamese UI/UX microcopy, design systems, typography tokens, stacked-diacritic line-height gates, button/tab/badge/toast character caps, state copy (empty, loading, optimistic, partial failure, destructive modals, biometric/passkey prompts, AI streaming UX), widow/orphan compound-word binding (\\u00A0), and en.json <-> vi.json i18n parity.",
       "source_repo": "jangtrinh/design-os-vietnamese",
       "source_path": "skills/vn-design-system-ux",
       "source_commit": "0bd39d3"

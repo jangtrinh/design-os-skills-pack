@@ -1,60 +1,84 @@
 # Evidence
 
-Run on 2026-11-01 (Asia/Saigon) from a local checkout; the repo is not published yet.
+Run on 2026-12-26 (Asia/Saigon) on macOS 26 with bash 3.2, from a local checkout.
 
-## Build and validation
+## Index and tests
 
 ```
+$ python3 scripts/build.py --check
 WARN vietnamese-education-copy: description is 1808 chars (spec limit 1024)
 WARN vietnamese-finance-copy: description is 1243 chars (spec limit 1024)
 WARN vietnamese-healthcare-copy: description is 1219 chars (spec limit 1024)
 WARN vietnamese-legal-contracts: description is 1487 chars (spec limit 1024)
 ok: 32 skills, 4 warnings
+
+$ python3 -m unittest discover tests
+Ran 49 tests
+OK
 ```
 
-Four Vietnamese skills have descriptions over the 1,024-character limit in the Agent Skills spec. They are copied unchanged from `jangtrinh/design-os-vietnamese`; shortening them is an upstream change. Some agents may truncate or reject them.
+Four Vietnamese skills have descriptions over the 1,024-character limit in the Agent Skills spec. They are copied from `jangtrinh/design-os-vietnamese`; shortening them is an upstream change. Some agents may truncate or reject them.
 
-## install.sh (HOME set to a temp folder)
+## install.sh (HOME set to a temp folder, long outputs cut to the last lines)
 
 ```
-$ ./install.sh --codex --dry-run (HOME=tmp)
-would copy line-art-motion
-would copy motion-video-recreation
+$ ./install.sh --codex --dry-run
 would copy product-designer
 dry run: 16 skill(s), nothing written
+exit=0
 
 $ ./install.sh --claude
-copied motion-video-recreation
 copied product-designer
-done: 16 skill(s) installed to /tmp/tmp.S8bIjTcpIW/.claude/skills
+done: 16 skill(s) installed to ~/.claude/skills
+exit=0
 
-$ ./install.sh --claude   (second run)
-skip   motion-video-recreation (exists; use --force)
-skip   product-designer (exists; use --force)
-done: 0 skill(s) installed to /tmp/tmp.S8bIjTcpIW/.claude/skills
+$ ./install.sh --claude
+same   product-designer (already installed)
+done: 0 skill(s) installed to ~/.claude/skills
+      16 already installed and identical
+exit=0
 
-$ ./install.sh --cursor --skill design-os-figma-agent
-target: /tmp/tmp.S8bIjTcpIW/.cursor/skills
-copied design-os-figma-agent
-done: 1 skill(s) installed to /tmp/tmp.S8bIjTcpIW/.cursor/skills
+(edit ~/.claude/skills/design-os/SKILL.md)
+$ ./install.sh --claude --skill design-os
+target: ~/.claude/skills
+skip   design-os (differs from this pack; --force replaces it and keeps a backup)
+done: 0 skill(s) installed to ~/.claude/skills
+      1 left alone because they differ from this pack
+exit=0
+
+$ ./install.sh --claude --skill design-os --force
+target: ~/.claude/skills
+backup design-os -> ~/.claude/skills.backup-20261226-142154.RPfGwJ/design-os
+copied design-os
+done: 1 skill(s) installed to ~/.claude/skills
+      old copies are in ~/.claude/skills.backup-20261226-142154.RPfGwJ
+exit=0
 
 $ ./install.sh --codex --group all
 copied vn-design-system-ux
-done: 32 skill(s) installed to /tmp/tmp.S8bIjTcpIW/.agents/skills
+done: 32 skill(s) installed to ~/.agents/skills
+exit=0
 
 $ ./install.sh --codex --skill nope
-target: /tmp/tmp.S8bIjTcpIW/.agents/skills
-no such skill: nope
-exit=1
+error: no such skill: nope
+exit=2
 
-SKILL.md files under tmp home:
-.agents/skills 32
-.claude/skills 16
-.cursor/skills 1
+SKILL.md files: .claude/skills 16, .agents/skills 32
 ```
+
+## Claude Code plugin (Claude Code 2.1.358, empty config folder)
+
+```
+$ claude plugin marketplace add jangtrinh/design-os-skills-pack
+✔ Successfully added marketplace: design-os-skills (declared in user settings)
+$ claude plugin install design-os-skills@design-os-skills
+✔ Successfully installed plugin: design-os-skills@design-os-skills (scope: user)
+```
+
+The installed copy holds 32 skill folders.
 
 ## Not tested
 
-- Loading the installed skills inside Claude Code, Codex and Cursor (needs each app signed in on a desktop).
-- `/plugin marketplace add jangtrinh/design-os-skills-pack` (needs the repo to be public).
+- Linux, and bash 4 or newer.
+- Starting an installed skill inside Claude Code, Codex or Cursor.
 - Skills that call an external CLI (figma-agent, Blender, code2flow) were copied, not run.
