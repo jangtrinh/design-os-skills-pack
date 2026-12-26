@@ -13,16 +13,16 @@ Ran 64 tests
 OK
 ```
 
-The tests pass on Python 3.9 and 3.14. CI runs the same two commands on Ubuntu; it had no run yet when this page was written.
+The tests pass on Python 3.9 and 3.14. CI runs the same two commands on Ubuntu for every pull request.
 
 ## Copies against their source
 
 Every file in `skills/` was hashed and compared with the file at `source_commit` in its source repo:
 
-- 443 files are identical.
+- 444 files are identical.
 - 30 Markdown files differ, all of them listed under `edited_by_build`. The differences are 37 links that now open GitHub and 23 closing notes in `SKILL.md`.
 
-All 28 GitHub addresses in those links and all 57 files the notes point to on GitHub answered with status 200.
+All GitHub addresses in those links and all 55 files the notes point to on GitHub answered with status 200.
 
 One link was already dead in its source and is copied as it is: `blender-agent-core/references/assembly-sequences.md` points to a `plan.md` that is not in `design-os-3d-blender`.
 

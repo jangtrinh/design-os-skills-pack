@@ -44,7 +44,7 @@
       "description": "Answer questions about a scanned app's user flows from Code2Flow's machine-readable outputs — \"how does a user get from A to B\", \"which screens are unreachable or dead ends\", \"where does the PRD disagree with the code\", \"what is behind this arrow\" — with file:line evidence and confidence, without opening the canvas. Use after `code2flow run`/`scan` has produced `<repo>/.code2flow/graph.json`.",
       "source_repo": "jangtrinh/design-os-code2flow",
       "source_path": ".claude/skills/code2flow-answer-flow-questions",
-      "source_commit": "9b56a6b",
+      "source_commit": "ba28e9a",
       "edited_by_build": []
     },
     {
@@ -53,7 +53,7 @@
       "description": "Map a Next.js App Router repo into a Code2Flow user-flow canvas end to end (init → run → read the summary → report), respecting the fixed localhost port and leaving no server running. Use when a PO or teammate asks \"show me the flows / screens / how users move through this app\", when a PRD needs checking against code, or before writing user stories for an existing product.",
       "source_repo": "jangtrinh/design-os-code2flow",
       "source_path": ".claude/skills/code2flow-map-codebase",
-      "source_commit": "9b56a6b",
+      "source_commit": "ba28e9a",
       "edited_by_build": []
     },
     {
@@ -62,7 +62,7 @@
       "description": "Turn a PRD markdown into a Code2Flow Story Manifest (code2flow.stories.json v3, v2 structure plus optional audience captions, presenter notes, cues, Audience Names and locales for the Stage) using the prompt pack produced by `code2flow stories scaffold`, then validate it against the scanned graph and report PRD-vs-code drift. Use when a PO wants user-story lanes or a presentable Stage on the Code2Flow canvas, or when a PRD changed.",
       "source_repo": "jangtrinh/design-os-code2flow",
       "source_path": ".claude/skills/code2flow-stories-from-prd",
-      "source_commit": "9b56a6b",
+      "source_commit": "ba28e9a",
       "edited_by_build": []
     },
     {
@@ -90,10 +90,10 @@
     {
       "name": "design-os-code2flow",
       "group": "core",
-      "description": "Use when working with DESIGN:OS Code2Flow — Local-first AST codebase-to-user-flow mapper and 11-heuristic UX gap auditor across 7 frontend and mobile frameworks.",
+      "description": "Use when mapping a Next.js App Router, React Router, or static HTML codebase into a local user-flow canvas with Code2Flow: scan screens and transitions, capture frames, lint the graph, or answer path, orphan, and dead-end questions.",
       "source_repo": "jangtrinh/design-os-code2flow",
       "source_path": "skills/design-os-code2flow",
-      "source_commit": "9b56a6b",
+      "source_commit": "ba28e9a",
       "edited_by_build": [
         "SKILL.md"
       ]
