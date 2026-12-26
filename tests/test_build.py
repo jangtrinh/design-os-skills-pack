@@ -233,6 +233,13 @@ class ThisPack(unittest.TestCase):
         r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'build.py'), '--check'], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_the_plugin_is_not_pinned_to_a_version(self):
+        # Claude Code keeps an installed plugin until its version changes. Without one it follows the commits.
+        plugin = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
+        market = json.loads((ROOT / '.claude-plugin' / 'marketplace.json').read_text(encoding='utf-8'))
+        self.assertNotIn('version', plugin)
+        self.assertEqual([p['name'] for p in market['plugins'] if 'version' in p], [])
+
 
 if __name__ == '__main__':
     unittest.main()
