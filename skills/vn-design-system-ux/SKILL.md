@@ -155,7 +155,7 @@ Complete the comprehensive release gate defined in [qa-checklist.md](references/
 |---|---|---|
 | **Copy & UX Linter** | `scripts/validate_copy.py` | Validates NFC, calques, registers, and domain rules (`UX001`–`UX007`) |
 | **i18n Parity Gate** | `scripts/check_i18n_parity.py` | Verifies key, placeholder, ICU plural, and cap parity (`en.json` <-> `vi.json`) |
-| **Font Coverage Checker** | `scripts/check_font_coverage.py` | Scans TTF/OTF cmap tables and WOFF2 unicode-ranges for 134 vi-VN glyphs |
+| **Font Coverage Checker** | `scripts/check_font_coverage.py` | Checks a .ttf/.otf cmap table, or the `unicode-range` of a stylesheet (`--from-css`), for all 134 Vietnamese letters and `₫`; .woff2 files are not read |
 
 ---
 
@@ -166,3 +166,11 @@ Complete the comprehensive release gate defined in [qa-checklist.md](references/
 - **Linguistic Rules:** [register-matrix.md](references/register-matrix.md) · [unicode-and-tone.md](references/unicode-and-tone.md) · [locale-formatting.md](references/locale-formatting.md) · [compliance.md](references/compliance.md)
 - **Diagnostics & QA:** [examples.md](references/examples.md) · [qa-checklist.md](references/qa-checklist.md)
 - **Token & Asset Catalogs:** [design-tokens.vi.json](assets/design-tokens.vi.json) · [en.sample.json](assets/en.sample.json) · [vi.sample.json](assets/vi.sample.json)
+
+## Paths in this copy
+
+These files are in this folder under a shorter path:
+
+- `skills/vn-design-system-ux/scripts/check_font_coverage.py` is `scripts/check_font_coverage.py`
+- `skills/vn-design-system-ux/scripts/check_i18n_parity.py` is `scripts/check_i18n_parity.py`
+- `skills/vn-design-system-ux/scripts/validate_copy.py` is `scripts/validate_copy.py`

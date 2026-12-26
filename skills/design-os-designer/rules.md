@@ -93,7 +93,7 @@ for every score, and every applicable axis reaches 7 of 10.
 Keep it (API): fill the critic role with your own runtime's mechanism (the "Roles on your runtime"
 table in [SKILL.md](SKILL.md)): a second model if the runtime has one, otherwise a fresh subagent or
 session that sees the rubric, the sheet and the page but not the build conversation. The rubric is
-[taste-rubric.md](../../knowledge/taste-rubric.md). Never name a vendor or model in generated instructions.
+[taste-rubric.md](https://github.com/jangtrinh/design-os/blob/472f18a/knowledge/taste-rubric.md). Never name a vendor or model in generated instructions.
 Rejected when: `L10` finds a score without cited evidence or an axis below 7.
 
 When NOT to use these rules: native-platform surfaces, canvas or Figma-first work, and slides have

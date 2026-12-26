@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE = 'We ship {{COUNT}}: {{CORE_COUNT}} core\n{{CORE_ROWS}}\nand {{VI_COUNT}} vi\n{{VI_ROWS}}\n'
+TEMPLATE = 'We ship {{COUNT}}: {{CORE_COUNT}} core\n{{CORE_ROWS}}\nand {{VI_COUNT}} vi\n{{VI_ROWS}}\nEdited: {{EDITED}}.\n'
 LLMS = '# pack\n\n> 9 agent skills from the DESIGN:OS suite (8 core, 1 Vietnamese-language) as folders.\n'
 
 
@@ -126,6 +126,129 @@ class Build(BuildCase):
         self.assertEqual(sorted(p.name for p in (self.pack / 'skills').iterdir()), ['alpha', 'beta', 'delta'])
 
 
+class PathsOutsideTheSkill(BuildCase):
+    """A skill often names files of its repo that are not copied with it."""
+
+    def setUp(self):
+        super().setUp()
+        self.repo = self.src / 'tools'
+        self.alpha = self.repo / 'skills' / 'alpha'
+        write(self.repo / 'docs' / 'my guide.md', 'guide\n')
+        write(self.repo / 'docs' / 'guide.md', 'guide\n')
+        write(self.repo / 'scripts' / 'check.py', 'print()\n')
+        write(self.repo / 'shared' / 'run.sh', 'echo hi\n')
+
+    def build_alpha(self, body, **files):
+        write(self.alpha / 'SKILL.md', skill('alpha') + body)
+        for name, text in files.items():
+            write(self.alpha / 'references' / f'{name}.md', text)
+        self.commit('tools')
+        out = self.build()
+        self.url = f"https://github.com/me/tools/%s/{self.index()['alpha']['source_commit']}/"
+        return out, (self.pack / 'skills' / 'alpha' / 'SKILL.md').read_text(encoding='utf-8')
+
+    def test_links_open_the_source_repo_at_the_copied_commit(self):
+        _, text = self.build_alpha('[a](../../docs/guide.md#part) [b](../../docs) ![c](../beta/SKILL.md "title")\n',
+                                   more='[up](../../../docs/guide.md) [here](../SKILL.md)\n')
+        self.assertIn(f"[a]({self.url % 'blob'}docs/guide.md#part) [b]({self.url % 'tree'}docs) "
+                      f"![c]({self.url % 'blob'}skills/beta/SKILL.md \"title\")\n", text)
+        more = (self.pack / 'skills' / 'alpha' / 'references' / 'more.md').read_text(encoding='utf-8')
+        self.assertEqual(more, f"[up]({self.url % 'blob'}docs/guide.md) [here](../SKILL.md)\n")
+        self.assertEqual(self.index()['alpha']['edited_by_build'], ['SKILL.md', 'references/more.md'])
+
+    def test_the_other_ways_to_write_a_link(self):
+        body = ('[a](<../../docs/guide.md>) <a href="../../docs/guide.md">b</a> [c](../../docs/guide.md?plain=1) [d](../..)\n\n'
+                '[e]: ../../docs/guide.md\n')
+        out, text = self.build_alpha(body)
+        guide = self.url % 'blob' + 'docs/guide.md'
+        self.assertEqual(text, skill('alpha') + f'[a](<{guide}>) <a href="{guide}">b</a> [c]({guide}?plain=1) '
+                         f"[d]({(self.url % 'tree').rstrip('/')})\n\n[e]: {guide}\n")
+        self.assertNotIn('does not exist', out)
+
+    def test_a_link_with_an_encoded_space_is_followed(self):
+        out, text = self.build_alpha('[a](../../docs/my%20guide.md)\n')
+        self.assertIn(f"[a]({self.url % 'blob'}docs/my%20guide.md)\n", text)
+        self.assertNotIn('does not exist', out)
+
+    def test_other_links_stay_as_they_are(self):
+        body = '[a](run.sh) [b](https://example.com/docs/guide.md) [c](#part) [d](/docs/guide.md) [e](mailto:a@b.c)\n'
+        _, text = self.build_alpha(body)
+        self.assertEqual(text, skill('alpha') + body)
+        self.assertEqual(self.index()['alpha']['edited_by_build'], [])
+
+    def test_a_link_that_is_dead_in_the_source_is_reported_and_kept(self):
+        out, text = self.build_alpha('[a](../../docs/none.md) [b](../../../../else.md)\n')
+        self.assertIn('WARN me/tools: skills/alpha/SKILL.md links to ../../docs/none.md, which does not exist', out)
+        self.assertIn('links to ../../../../else.md, which does not exist', out)
+        self.assertEqual(text, skill('alpha') + '[a](../../docs/none.md) [b](../../../../else.md)\n')
+
+    def test_a_note_says_where_the_named_files_are(self):
+        body = 'Run `python3 scripts/check.py x` and read docs/guide.md.\n'
+        _, text = self.build_alpha(body)
+        self.assertTrue(text.startswith(skill('alpha') + body + '\n## Paths in this copy\n'), text)
+        note = text.split('## Paths in this copy')[1]
+        self.assertIn('`docs/guide.md`, `scripts/check.py`', note)
+        self.assertIn(self.url % 'blob' + '<path>', note)
+
+    def test_the_note_maps_repo_paths_to_files_that_were_copied(self):
+        _, text = self.build_alpha('Run `bash shared/run.sh` or skills/alpha/run.sh. This is skills/alpha/SKILL.md.\n')
+        note = text.split('## Paths in this copy')[1]
+        self.assertIn('- `shared/run.sh` is `run.sh`', note)
+        self.assertIn('- `skills/alpha/run.sh` is `run.sh`', note)
+        self.assertNotIn('SKILL.md', note)
+        self.assertNotIn('github.com', note)
+
+    def test_a_copy_that_names_the_file_it_was_synced_from_counts_as_that_file(self):
+        write(self.repo / 'shared' / 'scripts' / 'lint.py', 'print()\n')
+        write(self.repo / 'shared' / 'scripts' / 'other.py', 'print()\n')
+        write(self.alpha / 'scripts' / 'lint.py', '#!/usr/bin/env python3\n# synced from shared/scripts/lint.py (0f) - x\nprint()\n')
+        write(self.alpha / 'scripts' / 'other.py', 'print("a file of its own")\n')
+        _, text = self.build_alpha('Run shared/scripts/lint.py, then shared/scripts/other.py.\n')
+        note = text.split('## Paths in this copy')[1]
+        self.assertIn('- `shared/scripts/lint.py` is `scripts/lint.py`', note)
+        self.assertIn('not in this folder: `shared/scripts/other.py`.', note)
+
+    def test_the_note_never_mixes_up_files_with_the_same_content(self):
+        write(self.repo / 'shared' / 'empty.py', '')
+        for name in ('a', 'b'):
+            write(self.alpha / name / '__init__.py', '')
+        write(self.alpha / 'references' / 'log.md', 'Results are synced from scripts/check.py (nightly).\n')
+        _, text = self.build_alpha('See skills/alpha/a/__init__.py, shared/empty.py and scripts/check.py.\n')
+        note = text.split('## Paths in this copy')[1]
+        self.assertIn('- `skills/alpha/a/__init__.py` is `a/__init__.py`', note)
+        self.assertIn('not in this folder: `scripts/check.py`, `shared/empty.py`.', note)
+
+    def test_no_note_for_files_the_skill_has_or_nobody_has(self):
+        write(self.repo / 'references' / 'more.md', 'the repo has one too\n')
+        body = 'See references/more.md, src/app.ts, ~/scripts/check.py and https://example.com/scripts/check.py.\n'
+        _, text = self.build_alpha(body, more='Generated from docs/guide.md\n')
+        self.assertEqual(text, skill('alpha') + body)
+        self.assertEqual(self.index()['alpha']['edited_by_build'], [])
+        self.assertIn('Edited: none.', (self.pack / 'README.md').read_text(encoding='utf-8'))
+
+    def test_markdown_in_another_encoding_keeps_its_bytes(self):
+        (self.alpha / 'references').mkdir()
+        (self.alpha / 'references' / 'old.md').write_bytes('café\r\n[a](../../../docs/guide.md)'.encode('latin-1'))
+        self.build_alpha('')
+        self.assertEqual((self.pack / 'skills' / 'alpha' / 'references' / 'old.md').read_bytes(),
+                         f"café\r\n[a]({self.url % 'blob'}docs/guide.md)".encode('latin-1'))
+
+    def test_readme_names_the_edited_skills(self):
+        self.build_alpha('Read docs/guide.md.\n')
+        self.assertIn('Edited: `alpha`.', (self.pack / 'README.md').read_text(encoding='utf-8'))
+        self.assertEqual(self.run_build('--check').returncode, 0)
+
+    def test_check_notices_a_wrong_list_of_edited_files(self):
+        self.build_alpha('Read docs/guide.md.\n')
+        path = self.pack / 'skills.json'
+        good = path.read_text(encoding='utf-8')
+        for wrong in ('[]', '["SKILL.md", "gone.md"]', 'null'):
+            index = json.loads(good)
+            index['skills'][0]['edited_by_build'] = json.loads(wrong)
+            write(path, json.dumps(index, indent=2, ensure_ascii=False))
+            self.refused('--check', says='FAIL skills.json: edited_by_build of alpha')
+
+
 class BuildRefuses(BuildCase):
     """A run that cannot succeed must leave skills/, skills.json and README.md as they were."""
 
@@ -149,6 +272,11 @@ class BuildRefuses(BuildCase):
         shutil.rmtree(self.src / 'viet' / '.git')
         git(self.src, 'init', '-q')
         self.refused('--src-root', str(self.src), says='not a git checkout')
+
+    def test_a_skill_file_in_another_encoding(self):
+        (self.src / 'tools' / 'skills' / 'alpha' / 'SKILL.md').write_bytes(skill('alpha', 'café').encode('latin-1'))
+        self.commit('tools')
+        self.refused('--src-root', str(self.src), says='FAIL me/tools: skills/alpha: SKILL.md is not UTF-8')
 
     def test_path_that_matches_nothing(self):
         git(self.src / 'tools', 'mv', 'skills/beta', 'skills/renamed')
@@ -232,6 +360,13 @@ class ThisPack(unittest.TestCase):
     def test_the_repo_itself_is_consistent(self):
         r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'build.py'), '--check'], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_the_plugin_is_not_pinned_to_a_version(self):
+        # Claude Code keeps an installed plugin until its version changes. Without one it follows the commits.
+        plugin = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
+        market = json.loads((ROOT / '.claude-plugin' / 'marketplace.json').read_text(encoding='utf-8'))
+        self.assertNotIn('version', plugin)
+        self.assertEqual([p['name'] for p in market['plugins'] if 'version' in p], [])
 
 
 if __name__ == '__main__':

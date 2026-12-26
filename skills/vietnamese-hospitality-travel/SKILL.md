@@ -141,3 +141,9 @@ python skills/vietnamese-hospitality-travel/scripts/validate_copy.py \
   --doctype fnb-menu \
   --register hospitality-luxury
 ```
+
+## Paths in this copy
+
+These files are in this folder under a shorter path:
+
+- `skills/vietnamese-hospitality-travel/scripts/validate_copy.py` is `scripts/validate_copy.py`

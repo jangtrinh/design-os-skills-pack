@@ -19,6 +19,7 @@ This skill is a ROUTER + procedure. The deep knowledge lives in `knowledge/` —
 | Assembly/exploded view | [Assembly sequences](references/assembly-sequences.md) |
 | Load-bearing, duty, working mechanism | [Mechanical evidence](references/recipes.md#mechanical-evidence) |
 | Batch render, video, export | [Render delivery](references/recipes.md#render-delivery) |
+| Product video, hybrid 3D+SVG animation, or sequence batch render | Chunked Visual Gates: Stage 1 Form Gate → Stage 2 Mechanical Gate → Stage 3 Storyboard Sheet Gate before GPU batch render; audit with `scripts/check-sequence-continuity.py` and `scripts/verify-video-bitstream.py` |
 | Turntable / product shot | `scripts/turntable-preview.py` + `knowledge/60-pipeline/product-viz-and-shots.md` |
 | Python API research, evaluated geometry, Action slots or Geometry Nodes inputs | `knowledge/00-foundations/native-api-contracts.md`; route the relevant contract topic through `blender-knowledge-workbench` |
 | Multi-pass native work needs resumable evidence, explicit parameters or independent criticism | `knowledge/60-pipeline/native-agent-iteration.md`; use `scripts/native-pipeline.py` for declared execution and `scripts/native-review.py` for revision-bound review |
@@ -92,3 +93,7 @@ General rule: decide from the **last line** `AGENT_OK`/`AGENT_FAIL`; a timeout a
 | KeyError on socket/enum | version-matrix §renames — introspect `[s.name for s in node.inputs]` |
 | Boolean shreds the mesh | modifiers.md §boolean-solver + the checkpoint before it |
 | Export breaks in another engine | export-interchange.md + `verify_export()` (separate process) |
+
+## Paths in this copy
+
+These files are not in this folder: `docs/product-workflow-template.md`, `knowledge/00-foundations/blender-version-matrix.md`, `knowledge/00-foundations/native-api-contracts.md`, `knowledge/10-modeling/organic-scaffold-machining-split.md`, `knowledge/30-lighting-render/studio-catalogue-and-ai-refine.md`, `knowledge/60-pipeline/geometry-diagnostic-workflow.md`, `knowledge/60-pipeline/manufacturing-evidence-workflow.md`, `knowledge/60-pipeline/native-agent-iteration.md`, `knowledge/60-pipeline/native-render-delivery.md`, `knowledge/60-pipeline/product-viz-and-shots.md`, `knowledge/70-cad-precision-robotics/cad-step-roundtrip-and-dfm.md`, `knowledge/INDEX.md`, `scripts/blender-knowledge.py`, `scripts/blender-socket-client.py`, `scripts/check-sequence-continuity.py`, `scripts/headless-run.sh`, `scripts/make-comparison-sheet.sh`, `scripts/native-pipeline.py`, `scripts/native-review.py`, `scripts/production-gate.py`, `scripts/turntable-preview.py`, `scripts/verify-video-bitstream.py`, `specs/README.md`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/<path>. To run one, clone https://github.com/jangtrinh/design-os-3d-blender and work from its root.

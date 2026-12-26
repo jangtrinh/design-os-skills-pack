@@ -123,3 +123,9 @@ This skill integrates dedicated automated checks via `validate_copy.py` with cus
 - [`glossary.md`](references/glossary.md): 60+ canonical bilingual terms for B2B, sales, e-commerce, and administrative communications.
 - [`banned-phrases.md`](references/banned-phrases.md): 35+ calques and 12+ advertising superlative regex patterns.
 - [`qa-checklist.md`](references/qa-checklist.md): 9-point pre-flight checklist for all business communications.
+
+## Paths in this copy
+
+These files are in this folder under a shorter path:
+
+- `skills/vietnamese-business-comms/scripts/validate_copy.py` is `scripts/validate_copy.py`

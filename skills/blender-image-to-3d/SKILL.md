@@ -125,3 +125,7 @@ the physical/electrical design.
 - If QRemeshify was used, record version, library hashes, settings, elapsed time, topology metrics, comparison verdict, and fallback result.
 
 No live vendor link may remain in delivery. A user-selected local scaffold must be appended as a copy, repaired into a self-contained asset, provenance-tagged, and verified with `external-service-calls = 0`.
+
+## Paths in this copy
+
+These files are not in this folder: `knowledge/60-pipeline/native-agent-iteration.md`, `knowledge/60-pipeline/native-render-delivery.md`, `knowledge/60-pipeline/visual-fidelity-image-to-3d-matching.md`, `scripts/make-comparison-sheet.sh`, `scripts/native-review.py`, `scripts/prepare-qremeshify-input.py`, `scripts/render-qremeshify-candidate.py`, `scripts/run-qremeshify.py`, `tests/blender/qremeshify-candidate-test.py`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-3d-blender/blob/3a2dc71/<path>. To run one, clone https://github.com/jangtrinh/design-os-3d-blender and work from its root.

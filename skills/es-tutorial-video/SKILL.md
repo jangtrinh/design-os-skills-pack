@@ -84,3 +84,13 @@ The owner's note names a chapter or a frame: change the timeline or the evidence
 | Montage sorts bar 100 before bar 20 | beat names are `bNNN.jpg`, 3 digits | R9 |
 | Wipe between build phases jumps | render every phase from the one camera json | R12 |
 | Owner asks for "just generate the voice" before approving | stop; gate 1 first, then `mix` | R7 |
+
+## Paths in this copy
+
+These files are in this folder under a shorter path:
+
+- `skills/es-tutorial-video/build.mjs` is `build.mjs`
+- `skills/es-tutorial-video/look.mjs` is `look.mjs`
+- `skills/es-tutorial-video/validate.mjs` is `validate.mjs`
+
+These files are not in this folder: `docs/index.html`, `docs/tutorial-video-workflow.md`, `scripts/build-tutorial-contract.mjs`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-svg-animation/blob/94133c4/<path>. To run one, clone https://github.com/jangtrinh/design-os-svg-animation and work from its root.

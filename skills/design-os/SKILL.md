@@ -24,7 +24,7 @@ Activate this skill when the user asks to:
 ## Core Execution Workflow
 
 1. **Inspect Context**: Read the target repository or workspace constraints before mutating files.
-2. **Execute Deterministically**: Run `npx @easestart/design-os init` or `npx @easestart/design-os doctor` rather than guessing outputs freehand.
+2. **Execute Deterministically**: Run `npx ease-design init --runtime <claude|codex|antigravity>` or `npx ease-design doctor` (`ui init` / `ui doctor` when installed globally) rather than guessing outputs freehand.
 3. **Verify Quality Gates**: Run `python3 scripts/self_check.py` and confirm zero errors before reporting completion.
 
 ## Quality Bar & Anti-Scope
@@ -38,3 +38,7 @@ Activate this skill when the user asks to:
 - Throwaway backend scripts with zero user-facing UI, CLI, or documentation surface.
 - Teams looking for a hosted cloud SaaS design tool rather than a local-first, git-tracked engineering toolchain.
 - Replacing human brand strategy — DESIGN:OS enforces and scales design systems, not customer discovery.
+
+## Paths in this copy
+
+These files are not in this folder: `commands/doctor.md`, `docs/cookbook.md`, `scripts/self_check.py`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os/blob/472f18a/<path>. To run one, clone https://github.com/jangtrinh/design-os and work from its root.

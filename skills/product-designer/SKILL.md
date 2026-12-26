@@ -101,3 +101,7 @@ When recreating promo videos or building SVG animations:
 - **Phase 1 (Deconstruct)**: Analyze reference scenes with the Product Designer lens (measure spacing, identify font scales, inspect shadows).
 - **Phase 2 (Scaffold)**: Implement UI containers using EaseUI modular tokens (8pt grid, concentric radii: outer radius = inner radius + padding).
 - **Phase 3 (Verify)**: Run `python3 scripts/anti-flop-gate.py` and inspect headless screenshot renders for pixel perfection.
+
+## Paths in this copy
+
+These files are not in this folder: `scripts/anti-flop-gate.py`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-svg-animation/blob/94133c4/<path>. To run one, clone https://github.com/jangtrinh/design-os-svg-animation and work from its root.

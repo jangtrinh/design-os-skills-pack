@@ -38,3 +38,7 @@ Activate this skill when the user asks to:
 - Pure backend microservices or CLI tools with no screen/route navigation graph.
 - Visual pixel-level contrast or typography inspection (pair with `design-os` or `design-os-figma-plugin`).
 - Runtime profiling of database query latency.
+
+## Paths in this copy
+
+These files are not in this folder: `commands/doctor.md`, `docs/cookbook.md`, `scripts/self_check.py`. They belong to the repo this skill was copied from. To read one, open https://github.com/jangtrinh/design-os-code2flow/blob/9b56a6b/<path>. To run one, clone https://github.com/jangtrinh/design-os-code2flow and work from its root.

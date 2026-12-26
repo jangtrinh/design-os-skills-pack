@@ -140,3 +140,9 @@ python skills/vietnamese-hr-recruitment/scripts/validate_copy.py \
   --doctype job-description \
   --register hr-candidate
 ```
+
+## Paths in this copy
+
+These files are in this folder under a shorter path:
+
+- `skills/vietnamese-hr-recruitment/scripts/validate_copy.py` is `scripts/validate_copy.py`

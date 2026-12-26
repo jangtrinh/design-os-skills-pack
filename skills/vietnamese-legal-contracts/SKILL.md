@@ -1,6 +1,6 @@
 ---
 name: vietnamese-legal-contracts
-description: Drafts, localizes, and audits native-quality Vietnamese (vi-VN) civil and commercial agreements, corporate governance contracts, Terms of Service (ToS), and Data Processing Agreements (DPA). Enforces statutory penalty caps under Article 301 of Commercial Law 2005 (Luật Thương mại 2005 trần phạt vi phạm 8%), general contract freedom under Civil Code 2015 (Bộ luật Dân sự 2015 Điều 418), deposit mechanisms (Điều 328), force majeure (Điều 156), and fundamental change of circumstances (Điều 420), statutory labor contract classifications under Labor Code 2019 (Bộ luật Lao động 2019 Điều 20 bãi bỏ hợp đồng mùa vụ, chỉ công nhận không xác định thời hạn và xác định thời hạn tối đa 36 tháng; thử việc Điều 25-26), non-compete agreements (NCA) and confidentiality agreements (NDA) under Article 21 Clause 2 BLLĐ and VIAC arbitration practice, unconscionable contract terms prohibition under Consumer Protection Law 2023 (Luật Bảo vệ quyền lợi người tiêu dùng 2023 Điều 25 cấm miễn trừ toàn bộ trách nhiệm và tước đoạt quyền khiếu nại của người tiêu dùng), Personal Data Protection Law compliance (Luật 91/2025/QH15 Điều 4 quyền của chủ thể dữ liệu gồm rút lại sự đồng ý và xóa dữ liệu, Điều 23 thông báo vi phạm dữ liệu trong 72 giờ cho Bộ Công an A05, Điều 24 DPIA và Điều 25 chuyển dữ liệu ra nước ngoài), and software intellectual property assignments under amended IP Law 2022 (Luật Sở hữu trí tuệ sửa đổi 2022 Điều 19 quyền nhân thân không thể chuyển nhượng vs Điều 20 quyền tài sản).
+description: Drafts, localizes, and audits native-quality Vietnamese (vi-VN) civil and commercial agreements, corporate governance contracts, Terms of Service (ToS), Data Processing Agreements (DPA), confidentiality (NDA) and non-compete (NCA) agreements. Enforces the 8% penalty cap (trần phạt vi phạm) of Luật Thương mại 2005 Điều 301; Bộ luật Dân sự 2015 on contract freedom (Điều 418), deposits (Điều 328), force majeure (Điều 156) and change of circumstances (Điều 420); Bộ luật Lao động 2019 on labor contracts (Điều 20, no hợp đồng mùa vụ, fixed term up to 36 tháng), thử việc (Điều 25-26) and NDA/NCA (Điều 21 khoản 2, VIAC arbitration); Luật Bảo vệ quyền lợi người tiêu dùng 2023 Điều 25 (no blanket liability waiver); Luật 91/2025/QH15 on personal data (Điều 4 data subject rights, Điều 23 breach notice to Bộ Công an A05 in 72 giờ, Điều 24 DPIA, Điều 25 cross-border transfer); and Luật Sở hữu trí tuệ sửa đổi 2022 on software intellectual property (Điều 19 quyền nhân thân, not transferable, vs Điều 20 quyền tài sản).
 license: PolyForm-Shield-1.0.0
 metadata:
   author: "Jang Trinh"
@@ -150,3 +150,9 @@ python skills/vietnamese-legal-contracts/scripts/validate_copy.py labor.md --doc
 - [references/qa-checklist.md](references/qa-checklist.md) — 12-point pre-execution statutory and linguistic verification checklist.
 - [assets/hop-dong-dich-vu-b2b.md.template](assets/hop-dong-dich-vu-b2b.md.template) — Fully compliant B2B technology services contract template.
 - [assets/chinh-sach-bao-mat-pdpd.md.template](assets/chinh-sach-bao-mat-pdpd.md.template) — PDPD privacy policy template based on Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 & Nghị định 356/2025/NĐ-CP.
+
+## Paths in this copy
+
+These files are in this folder under a shorter path:
+
+- `skills/vietnamese-legal-contracts/scripts/validate_copy.py` is `scripts/validate_copy.py`
