@@ -7,6 +7,10 @@
 
 A build copies what is committed at HEAD of each checkout, so source_commit in skills.json is always
 the commit the files came from. Nothing is replaced until every source has been read without a problem.
+
+Files are copied byte for byte, except .md files that name something outside their skill folder. Links
+that leave the folder are pointed at the source repo, and SKILL.md gets a closing note about the other
+paths it names. skills.json lists those files under edited_by_build.
 """
 import argparse
 import fnmatch
@@ -17,13 +21,17 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / 'skills'
 IGNORED = {'node_modules', '.DS_Store'}
 DESCRIPTION_LIMIT = 1024
 GROUPS = ('core', 'vietnamese')
+LINK = re.compile(r'(\]\()([^)\s#]+)')
+REPO_PATH = re.compile(r'(?<![\w./@~-])(?:[\w.-]+/)+[\w.-]*\w')
+SYNCED = re.compile(rb'synced from (\S+) \(')
 COUNTS = re.compile(r'\d+ agent skills from the DESIGN:OS suite \(\d+ core, \d+ Vietnamese-language\)')
 
 
@@ -81,6 +89,53 @@ def matches(folder, pattern):
     return len(parts) == len(wanted) and all(map(fnmatch.fnmatchcase, parts, wanted))
 
 
+class Source:
+    """The committed files of one checkout, and what a copied skill should say about them."""
+
+    def __init__(self, repo, commit, tree):
+        self.repo, self.commit, self.tree = repo, commit, tree
+        self.folders = {parent.as_posix() for path in tree for parent in PurePosixPath(path).parents}
+
+    def url(self, kind, path):
+        return f'https://github.com/{self.repo}/{kind}/{self.commit}/{path}'
+
+    def fix_links(self, text, path, folder, warnings):
+        """Point relative links that leave the skill folder at the source repo."""
+        def fixed(match):
+            link = match.group(2)
+            if link.startswith('/') or re.match(r'[a-z][a-z0-9+.-]*:', link, re.I):
+                return match.group(0)
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link))
+            if target == folder or target.startswith(folder + '/'):
+                return match.group(0)
+            if target not in self.tree and target not in self.folders:
+                warnings.append(f'{self.repo}: {path} links to {link}, which does not exist')
+                return match.group(0)
+            return match.group(1) + self.url('blob' if target in self.tree else 'tree', quote(target))
+        return LINK.sub(fixed, text)
+
+    def note(self, text, folder, blobs):
+        """Return the closing note for a SKILL.md that names repo paths a reader of the copy cannot open."""
+        copies = {}
+        for path, data in blobs.items():
+            copies[self.tree[path][2]] = posixpath.relpath(path, folder)
+            for original in SYNCED.findall(data[:300]):
+                copies[original.decode('utf-8', 'replace')] = posixpath.relpath(path, folder)
+        named = {p for p in REPO_PATH.findall(text)
+                 if p in self.tree and f'{folder}/{p}' not in self.tree and p != f'{folder}/SKILL.md'}
+        copied = {p: copies.get(p) or copies.get(self.tree[p][2]) for p in sorted(named)}
+        absent = [p for p, copy in copied.items() if not copy]
+        lines = []
+        if len(copied) > len(absent):
+            lines += ['These files are in this folder under a shorter path:', '',
+                      *(f'- `{p}` is `{copy}`' for p, copy in copied.items() if copy), '']
+        if absent:
+            lines += [f"These files are not in this folder: {', '.join(f'`{p}`' for p in absent)}. "
+                      f"They belong to the repo this skill was copied from. To read one, open {self.url('blob', '<path>')}. "
+                      f'To run one, clone https://github.com/{self.repo} and work from its root.', '']
+        return '\n'.join(['', '## Paths in this copy', '', *lines]) if lines else ''
+
+
 def copy_source(source, base, staging, problems, warnings):
     """Write the skills of one checkout into staging and return their index entries."""
     repo = source['repo']
@@ -104,7 +159,7 @@ def copy_source(source, base, staging, problems, warnings):
         warnings.append(f'{repo}: uncommitted changes in {base} were not copied')
     if not git(base, 'branch', '-r', '--contains', 'HEAD').stdout:
         warnings.append(f'{repo}: commit {commit} is on no remote branch, so readers cannot open it')
-    entries = []
+    origin, entries = Source(repo, commit, tree), []
     for folder in folders:
         name, target = posixpath.basename(folder), staging / posixpath.basename(folder)
         if target.exists():
@@ -115,8 +170,17 @@ def copy_source(source, base, staging, problems, warnings):
         if links:
             problems.append(f'{repo}: links and submodules cannot be copied: {", ".join(links)}')
             continue
-        for path, data in zip(files, read_blobs(base, [tree[p][2] for p in files])):
+        blobs, edited = dict(zip(files, read_blobs(base, [tree[p][2] for p in files]))), []
+        for path, data in blobs.items():
             out = target / posixpath.relpath(path, folder)
+            if path.endswith('.md'):
+                text = data.decode('utf-8')
+                new = origin.fix_links(text, path, folder, warnings)
+                if path == f'{folder}/SKILL.md':
+                    new += origin.note(text, folder, blobs)
+                if new != text:
+                    data = new.encode('utf-8')
+                    edited.append(posixpath.relpath(path, folder))
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(data)
             if tree[path][0] == '100755':
@@ -127,7 +191,7 @@ def copy_source(source, base, staging, problems, warnings):
             problems.append(f'{repo}: {error}')
             continue
         entries.append({'name': name, 'group': source['group'], 'description': description,
-                        'source_repo': repo, 'source_path': folder, 'source_commit': commit})
+                        'source_repo': repo, 'source_path': folder, 'source_commit': commit, 'edited_by_build': edited})
     return entries
 
 
@@ -170,7 +234,8 @@ def index_files(pack, entries, warnings):
     def rows(name):
         return '\n'.join(f"| `{e['name']}` | {short(e['description'])} | "
                          f"[{e['source_repo'].split('/')[1]}](https://github.com/{e['source_repo']}) |" for e in group[name])
-    values = {'CORE_ROWS': rows('core'), 'VI_ROWS': rows('vietnamese'), 'COUNT': len(entries),
+    edited = ', '.join(f"`{e['name']}`" for e in entries if e.get('edited_by_build')) or 'none'
+    values = {'EDITED': edited, 'CORE_ROWS': rows('core'), 'VI_ROWS': rows('vietnamese'), 'COUNT': len(entries),
               'CORE_COUNT': len(group['core']), 'VI_COUNT': len(group['vietnamese'])}
     template = (ROOT / 'README.template.md').read_text(encoding='utf-8')
     readme = re.sub(r'\{\{(' + '|'.join(values) + r')\}\}', lambda m: str(values[m.group(1)]), template)
