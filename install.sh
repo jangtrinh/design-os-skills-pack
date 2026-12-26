@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Install design-os-skills into an agent's skills folder. Copies folders only; never runs skill scripts.
 set -euo pipefail
+unset CDPATH   # otherwise cd can land in another folder and print its path
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 usage() { cat <<U
 Usage: ./install.sh (--claude | --codex | --cursor | --agents | --dir PATH) [options]
@@ -21,17 +22,17 @@ U
 }
 die() { echo "error: $1" >&2; exit 2; }
 need_value() { case "${2:-}" in ''|-*) die "$1 needs a value";; esac; }
-set_target() {
-  [ -z "$dest" ] || [ "$dest" = "$1" ] || die "pick one target folder per run"
-  dest="$1"
+set_target() { # PATH, 1 if PATH is relative to $HOME
+  [ -z "$dest" ] || [ "$in_home $dest" = "$2 $1" ] || die "pick one target folder per run"
+  dest="$1"; in_home="$2"
 }
 dest=""; group=""; skills=(); force=0; dry=0; project=0; list=0; in_home=0; claude=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --claude) set_target ".claude/skills"; in_home=1; claude=1;;
-    --codex|--agents) set_target ".agents/skills"; in_home=1;;
-    --cursor) set_target ".cursor/skills"; in_home=1;;
-    --dir) need_value "$@"; set_target "$2"; shift;;
+    --claude) set_target ".claude/skills" 1; claude=1;;
+    --codex|--agents) set_target ".agents/skills" 1;;
+    --cursor) set_target ".cursor/skills" 1;;
+    --dir) need_value "$@"; set_target "$2" 0; shift;;
     --group) need_value "$@"; group="$2"; shift;;
     --skill) need_value "$@"; skills+=("$2"); shift;;
     --project) project=1;;
@@ -77,7 +78,7 @@ if [ "$dest" -ef "$HERE/skills" ]; then die "$dest is this pack's own skills fol
 echo "target: $dest"
 real="$dest"
 if [ "$dry" = 0 ]; then mkdir -p "$dest"; real="$(cd "$dest" && pwd -P)"; fi
-same_as_pack() { diff -rq -x .DS_Store -x __pycache__ "$HERE/skills/$1" "$real/$1" >/dev/null 2>&1; }
+same_as_pack() { [ -d "$real/$1" ] && diff -rq -x .DS_Store -x __pycache__ "$HERE/skills/$1" "$real/$1" >/dev/null 2>&1; }
 count=0; same=0; kept=0; backup=""
 for n in "${skills[@]}"; do
   exists=0

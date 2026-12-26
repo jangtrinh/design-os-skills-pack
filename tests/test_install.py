@@ -70,6 +70,7 @@ class Installs(InstallCase):
         for flag, folder in (('--claude', '.claude'), ('--codex', '.agents'), ('--agents', '.agents'), ('--cursor', '.cursor')):
             self.ok(flag, '--skill', 'gamma')
             self.assertTrue((self.home / folder / 'skills' / 'gamma' / 'SKILL.md').is_file(), flag)
+            shutil.rmtree(self.home / folder)
 
     def test_project_and_dir_with_spaces(self):
         repo = self.tmp / 'my repo'
@@ -78,6 +79,12 @@ class Installs(InstallCase):
         self.assertTrue((repo / '.cursor' / 'skills' / 'alpha' / 'SKILL.md').is_file())
         self.ok('--dir', 'some where/else', '--skill', 'alpha', cwd=repo)
         self.assertTrue((repo / 'some where' / 'else' / 'alpha' / 'SKILL.md').is_file())
+
+    def test_cdpath_does_not_redirect_a_relative_folder(self):
+        (self.tmp / 'elsewhere' / 'mine').mkdir(parents=True)
+        self.ok('--dir', 'mine', '--skill', 'alpha', CDPATH=str(self.tmp / 'elsewhere'))
+        self.assertTrue((self.tmp / 'mine' / 'alpha' / 'SKILL.md').is_file())
+        self.assertEqual(list((self.tmp / 'elsewhere' / 'mine').iterdir()), [])
 
     def test_dry_run_writes_nothing(self):
         out = self.ok('--claude', '--group', 'all', '--dry-run')
@@ -118,6 +125,12 @@ class ExistingSkills(InstallCase):
         self.assertEqual((backup / 'alpha' / 'notes.md').read_text(), 'my notes\n')
         self.assertIn(str(backup), out)
         self.assertEqual([p.name for p in self.skills.iterdir()], ['alpha'])
+
+    def test_a_file_in_the_place_of_a_skill_is_not_called_installed(self):
+        (self.pack / 'skills' / 'alpha' / 'alpha').write_text('same text')
+        self.skills.mkdir(parents=True)
+        (self.skills / 'alpha').write_text('same text')
+        self.assertIn('skip   alpha', self.ok('--claude', '--skill', 'alpha'))
 
     def test_force_leaves_identical_copies_alone(self):
         self.ok('--claude')
@@ -223,6 +236,8 @@ class BadInput(InstallCase):
 
     def test_two_targets(self):
         self.rejected('--claude', '--codex', says='one target')
+        self.rejected('--claude', '--dir', '.claude/skills', says='one target')
+        self.rejected('--dir', '.claude/skills', '--claude', says='one target')
         self.assert_home_empty()
 
     def test_same_folder_twice_is_fine(self):
@@ -254,8 +269,8 @@ class BadInput(InstallCase):
         for tool in ('bash', 'cat', 'cp', 'date', 'diff', 'dirname', 'env', 'mkdir', 'mktemp', 'mv', 'rm'):
             (tools / tool).symlink_to(shutil.which(tool))
         r = self.run_install('--claude', PATH=str(tools))
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn('python3', r.stderr)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn('--skill NAME works without python3', r.stderr)
         self.assertNotIn('unbound variable', r.stderr)
         self.assertNotIn('done:', r.stdout)
         self.ok('--claude', '--skill', 'alpha', PATH=str(tools))
